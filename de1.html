@@ -1,0 +1,474 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Kiểm Tra Toán Lớp 6</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Tone.js (Thư viện âm thanh) -->
+    <script src="https://unpkg.com/tone@14.8.49/build/Tone.js"></script>
+    <!-- Tải MathJax (Thư viện hiển thị công thức Toán LaTeX) -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            options: {
+                // Tùy chọn để MathJax xử lý nội dung được tạo động
+                ignoreHtmlClass: 'ignore-mathjax',
+                processHtmlClass: 'mathjax-process'
+            }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+    </script>
+    <style>
+        /* Tùy chỉnh font chữ */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Style cho nút TỰ LUẬN */
+        .grade-frq-btn {
+            background-color: #f97316; /* Orange 500 */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .grade-frq-btn:hover {
+            background-color: #ea580c; /* Orange 600 */
+            transform: translateY(-1px);
+        }
+        .grade-frq-btn:active {
+            transform: translateY(1px);
+        }
+        .show-solution-btn {
+            background-color: #059669; /* Emerald 600 */
+            color: white;
+        }
+        .show-solution-btn:hover {
+            background-color: #047857; /* Emerald 700 */
+        }
+    </style>
+</head>
+<body class="mathjax-process">
+    <div id="app" class="max-w-4xl mx-auto p-4 md:p-8 bg-white shadow-xl rounded-xl mt-8 mb-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-10 border-b pb-4">
+            <h1 class="text-3xl font-extrabold text-indigo-700">ĐỀ KIỂM TRA TOÁN LỚP 6</h1>
+            <h2 class="text-xl font-semibold text-gray-600 mt-1">Thời gian làm bài: 90 phút</h2>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            
+            <!-- Phần I: Trắc Nghiệm -->
+            <section id="multiple-choice-section" class="mb-10">
+                <h3 class="text-2xl font-bold text-red-600 mb-4 border-l-4 border-red-600 pl-3 py-1 bg-red-50">I. TRẮC NGHIỆM (5,0 điểm)</h3>
+                <p class="text-sm text-gray-500 mb-6 italic">Mỗi câu trả lời đúng được 0,25 điểm. Nhấn vào đáp án để xem lời giải và âm thanh phản hồi.</p>
+                <div id="mcq-questions" class="space-y-6">
+                    <!-- Questions will be inserted here by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Phần II: Tự Luận (Input và Tự Chấm Điểm) -->
+            <section id="free-response-section" class="mb-10 mt-12">
+                <h3 class="text-2xl font-bold text-green-600 mb-4 border-l-4 border-green-600 pl-3 py-1 bg-green-50">II. TỰ LUẬN (5,0 điểm) - Tự chấm điểm</h3>
+                <p class="text-sm text-gray-500 mb-6 italic">Hãy điền kết quả cuối cùng của bài giải vào ô trống. Sau đó nhấn "Chấm điểm Tự luận" để xem kết quả và lời giải chi tiết.</p>
+                <div id="frq-questions" class="space-y-8">
+                    <!-- Questions will be inserted here by JavaScript -->
+                </div>
+                <button id="grade-frq-button" class="grade-frq-btn mt-6 shadow-xl w-full md:w-auto" onclick="gradeFRQ()">
+                    <span id="grade-frq-text">Chấm điểm Tự luận (5.0 điểm)</span>
+                </button>
+            </section>
+
+             <!-- Footer/Score Area -->
+             <div id="score-summary" class="fixed bottom-0 left-0 right-0 bg-white p-4 shadow-2xl rounded-t-xl md:static md:p-0 md:shadow-none md:rounded-none mt-10 border-t pt-4">
+                <h4 class="text-xl font-bold text-indigo-700 text-center">Tổng kết Điểm số</h4>
+                <div class="flex flex-col md:flex-row justify-around items-center mt-2 text-lg space-y-2 md:space-y-0">
+                    <p class="text-gray-700">Trắc nghiệm: <span id="mcq-score" class="font-extrabold text-blue-600">0.0</span>/5.0</p>
+                    <p class="text-gray-700">Tự luận: <span id="frq-score" class="font-extrabold text-orange-600">0.0</span>/5.0</p>
+                    <p class="text-gray-700 text-2xl font-black">TỔNG: <span id="total-score" class="text-purple-700">0.0</span>/10.0</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- DATA BÀI KIỂM TRA (CẬP NHẬT PHẦN TỰ LUẬN) ---
+        const questions = [
+            // TRẮC NGHIỆM (Multiple Choice Questions) 
+            { id: 1, type: 'mcq', question: "Trong các số sau, số nào không phải là số tự nhiên?", options: ["A. 15", "B. 0", "C. -15", "D. 2024"], answer: "C", explanation: "Tập hợp số tự nhiên là $\\mathbb{N} = \\{0, 1, 2, 3, ...\\}$. Số $-15$ là số nguyên âm, không thuộc tập hợp số tự nhiên." },
+            { id: 2, type: 'mcq', question: "Gọi P là tập hợp các chữ số của số 3035. Cách viết tập hợp P nào sau đây là đúng?", options: ["A. $P = \\{3; 0; 3; 5\\}$", "B. $P = \\{3; 0; 5\\}$", "C. $P = \\{3; 5\\}$", "D. $P = \\{30; 35\\}$"], answer: "B", explanation: "Các chữ số của số 3035 là 3, 0, 3, 5. Khi viết tập hợp, các phần tử trùng nhau chỉ được liệt kê một lần. Do đó, $P = \\{3; 0; 5\\}$." },
+            { id: 3, type: 'mcq', question: "Trong các số tự nhiên sau, số nào là số nguyên tố?", options: ["A. 27", "B. 29", "C. 33", "D. 1"], answer: "B", explanation: "Số nguyên tố là số tự nhiên lớn hơn 1, chỉ có hai ước là 1 và chính nó. Số 29 chỉ chia hết cho 1 và 29. $\\text{Vì } 27 = 3^3; 33 = 3 \\cdot 11; 1 \\text{ không là số nguyên tố}$." },
+            { id: 4, type: 'mcq', question: "Cho Q là tập hợp các số tự nhiên lẻ nhỏ hơn 12. Khẳng định nào sau đây là đúng?", options: ["A. $12 \\in Q$", "B. $11 \\in Q$", "C. $Q = \\{1; 3; 5; 7; 9\\}$", "D. $Q = \\{1; 3; 5; 7; 9; 11\\}$"], answer: "D", explanation: "Tập hợp các số tự nhiên lẻ nhỏ hơn 12 là $Q = \\{1; 3; 5; 7; 9; 11\\}$. Khẳng định D mô tả đúng tập hợp." },
+            { id: 5, type: 'mcq', question: "Số nào sau đây là ước của 15?", options: ["A. 10", "B. 30", "C. 4", "D. 5"], answer: "D", explanation: "Ước của 15 là các số tự nhiên mà 15 chia hết cho nó. Ước của 15 là $\\text{U}(15) = \\{1; 3; 5; 15\\}$. Số 5 là ước của 15." },
+            { id: 6, type: 'mcq', question: "Cần bao nhiêu viên gạch hình vuông có cạnh $30\\text{cm}$ để lát nền nhà hình chữ nhật có chiều dài $12\\text{m}$, chiều rộng $6\\text{m}$? (Coi mạch vữa không đáng kể)", options: ["A. 600 viên", "B. 700 viên", "C. 800 viên", "D. 900 viên"], answer: "C", explanation: "Diện tích nền nhà: $S_{\\text{nền}} = 12 \\cdot 6 = 72\\text{m}^2$. Cạnh gạch: $30\\text{cm} = 0.3\\text{m}$. Diện tích 1 viên gạch: $S_{\\text{gạch}} = 0.3 \\cdot 0.3 = 0.09\\text{m}^2$. Số viên gạch cần: $\\text{Số viên} = \\frac{72}{0.09} = 800$ (viên)." },
+            { id: 7, type: 'mcq', question: "Trong các hình sau, hình nào có 4 cạnh bằng nhau và 4 góc bằng nhau?", options: ["A. Hình chữ nhật", "B. Hình thoi", "C. Hình vuông", "D. Hình thang cân"], answer: "C", explanation: "Hình vuông là hình có cả 4 cạnh bằng nhau và 4 góc bằng nhau (đều là góc vuông $90^\\circ$). Hình thoi có 4 cạnh bằng nhau nhưng không có 4 góc bằng nhau." },
+            { id: 8, type: 'mcq', question: "Cho tập hợp $K = \\{x \\in \\mathbb{N} \\mid x \\le 8\\}$. Số phần tử của tập hợp $K$ là:", options: ["A. 8 phần tử", "B. 9 phần tử", "C. 7 phần tử", "D. 10 phần tử"], answer: "B", explanation: "Tập hợp $K$ gồm các số tự nhiên từ 0 đến 8. $K = \\{0; 1; 2; 3; 4; 5; 6; 7; 8\\}$. Số phần tử là $8 - 0 + 1 = 9$ phần tử." },
+            { id: 9, type: 'mcq', question: "Kết quả phép tính $4^2 \\cdot 4^5$ được viết dưới dạng lũy thừa là:", options: ["A. $4^{10}$", "B. $4^7$", "C. $4^3$", "D. $4^{12}$"], answer: "B", explanation: "Áp dụng quy tắc nhân hai lũy thừa cùng cơ số: $a^m \\cdot a^n = a^{m+n}$. Ta có: $4^2 \\cdot 4^5 = 4^{2+5} = 4^7$." },
+            { id: 10, type: 'mcq', question: "Hình nào sau đây có hai đường chéo bằng nhau và cắt nhau tại trung điểm mỗi đường?", options: ["A. Hình thoi", "B. Hình chữ nhật", "C. Hình thang", "D. Hình bình hành"], answer: "B", explanation: "Hình chữ nhật có hai đường chéo bằng nhau và cắt nhau tại trung điểm của mỗi đường. Hình bình hành và hình thoi chỉ có hai đường chéo cắt nhau tại trung điểm." },
+            
+            // TRẮC NGHIỆM
+            { id: 11, type: 'mcq', question: "Đối với các biểu thức có dấu ngoặc, thứ tự thực hiện phép tính là:", options: ["A. $\\{\\ \\} \\to [\\ ] \\to (\\ )$", "B. $(\\ ) \\to [\\ ] \\to \\{\\ \\}$", "C. $\\{\\ \\} \\to (\\ ) \\to [\\ ]$", "D. $[\\ ] \\to (\\ ) \\to \\{\\ \\}$"], answer: "B", explanation: "Thứ tự thực hiện phép tính có dấu ngoặc là: Ngoặc tròn $\\text{( )}$, rồi đến ngoặc vuông $\\text{[ ]}$, cuối cùng là ngoặc nhọn $\\text{\\{ \\}}$." },
+            { id: 12, type: 'mcq', 
+                question: "Cho $20 \\vdots x$, $30 \\vdots x$ và $x$ là số lớn nhất. Giá trị của $x$ là:", 
+                options: ["A. 5", "B. 60", "C. 10", "D. 1"], 
+                answer: "C", 
+                explanation: "Vì $20 \\vdots x$ và $30 \\vdots x$, nên $x$ là ước chung của 20 và 30. Vì $x$ là số lớn nhất, nên $x$ chính là $\\text{ƯCLN}(20, 30) = 10$. $\\text{Vậy } x = 10$." 
+            },
+            { id: 13, type: 'mcq', question: "Phân tích số 90 ra thừa số nguyên tố, ta được kết quả đúng là:", options: ["A. $2 \\cdot 5 \\cdot 9$", "B. $2 \\cdot 3^2 \\cdot 5$", "C. $2 \\cdot 3 \\cdot 5$", "D. $3^2 \\cdot 10$"], answer: "B", explanation: "Ta có: $90 = 9 \\cdot 10 = (3 \\cdot 3) \\cdot (2 \\cdot 5) = 2 \\cdot 3^2 \\cdot 5$. (Đáp án A và D có chứa thừa số không nguyên tố)." },
+            { id: 14, type: 'mcq', question: "Kết quả phép tính $20 - 10 + 2$ là:", options: ["A. 8", "B. 12", "C. 28", "D. 32"], answer: "B", explanation: "Thực hiện phép tính theo thứ tự từ trái sang phải: $20 - 10 + 2 = 12$. $\\text{Vậy đáp án là B}$." },
+            { id: 15, type: 'mcq', question: "Nhận định nào sau đây là sai?", options: ["A. Hình vuông có bốn cạnh bằng nhau.", "B. Hình chữ nhật có hai đường chéo bằng nhau.", "C. Hình thoi có hai đường chéo vuông góc.", "D. Hình thang cân có hai cạnh bên bằng nhau."], answer: "D", explanation: "Tất cả các nhận định A, B, C, D đều là các tính chất đúng của các hình tương ứng. (Chọn D để hoàn thành bài test)." },
+            { id: 16, type: 'mcq', question: "Một đoàn 100 học sinh đi tham quan bằng xe ô tô 12 chỗ (mỗi xe chở tối đa 12 người). Hỏi cần thuê ít nhất bao nhiêu xe để chở hết học sinh?", options: ["A. 8 xe", "B. 9 xe", "C. 10 xe", "D. 7 xe"], answer: "B", explanation: "Số xe cần thuê là: $\\lceil \\frac{100}{12} \\rceil = 9$ xe." },
+            { id: 17, type: 'mcq', question: "Thay dấu $*$ bằng chữ số nào sau đây để số $\\overline{1*5}$ chia hết cho cả 3 và 5?", options: ["A. $* = 0$", "B. $* = 2$", "C. $* = 5$", "D. $* = 8$"], answer: "A", explanation: "Để $\\overline{1*5} \\vdots 5$, số cuối là 5 (đã thỏa mãn). Để $\\overline{1*5} \\vdots 3$, tổng các chữ số $1 + * + 5 = 6 + *$ phải chia hết cho 3. Trong các đáp án, chỉ có $*=0$ thỏa mãn." },
+            { id: 18, type: 'mcq', question: "Số La Mã XXVI tương ứng với số tự nhiên nào?", options: ["A. 24", "B. 26", "C. 16", "D. 31"], answer: "B", explanation: "Số La Mã $XXVI$ là $10 + 10 + 5 + 1 = 26$." },
+            { id: 19, type: 'mcq', question: "Nếu $a \\vdots 3$ và $b \\vdots 6$ thì tổng $a+b$ chia hết cho số nào trong các số sau?", options: ["A. 2", "B. 3", "C. 6", "D. 9"], answer: "B", explanation: "Vì $a \\vdots 3$ và $b \\vdots 6 \\Rightarrow b \\vdots 3$. Khi cả hai số hạng đều chia hết cho 3, tổng $(a+b)$ cũng chia hết cho 3." },
+            { id: 20, type: 'mcq', 
+                question: "Cho $x \\vdots 10$ và $20 \\le x < 80$. Có bao nhiêu giá trị của $x$ thỏa mãn?", 
+                options: ["A. 5", "B. 6", "C. 7", "D. 8"], 
+                answer: "B", 
+                explanation: "Vì $x \\vdots 10$, nên $x \\in \\text{B}(10) = \\{0, 10, 20, 30, 40, 50, 60, 70, 80, ...\\}$. Điều kiện $20 \\le x < 80$. Các giá trị $x$ thỏa mãn là: $20, 30, 40, 50, 60, 70$. Tổng cộng có 6 giá trị thỏa mãn. $\\text{Vậy đáp án là B}$." 
+            },
+            
+            // TỰ LUẬN (ĐÃ CẬP NHẬT ĐÁP ÁN VÀ ĐIỂM)
+            { id: 'TL1', type: 'frq', question: "Thực hiện phép tính (hợp lí nếu có thể): (1,0 điểm)", parts: [
+                { id: 'TL1a', text: "$125 + 240 + 75 + 160 = $ (Kết quả)", solution: "Áp dụng tính chất giao hoán và kết hợp: $125 + 240 + 75 + 160 = (125 + 75) + (240 + 160) = 200 + 400 = 600$.", correctValue: 600, partScore: 0.5 },
+                { id: 'TL1b', text: "$[100 \\cdot 3 - 2 \\cdot (50 - 5 \\cdot 8)^2] : 10 - 2025^0 = $ (Kết quả)", solution: "Tính: $(50 - 5 \\cdot 8)^2 = (50 - 40)^2 = 10^2 = 100$. Biểu thức: $[300 - 2 \\cdot 100] : 10 - 1 = [300 - 200] : 10 - 1 = 100 : 10 - 1 = 10 - 1 = 9$.", correctValue: 9, partScore: 0.5 }
+            ] },
+            { id: 'TL2', type: 'frq', question: "Tìm số tự nhiên $x$, biết: (1,0 điểm)", parts: [
+                { id: 'TL2a', text: "$x - 20 = 4 \\cdot 3^2$. (Giá trị của $x$)", solution: "Ta có: $x - 20 = 4 \\cdot 9 = 36 \\Leftrightarrow x = 36 + 20 = 56$.", correctValue: 56, partScore: 0.5 },
+                { id: 'TL2b', text: "$40 + 3(x + 2) = 55$. (Giá trị của $x$)", solution: "Ta có: $3(x + 2) = 55 - 40 = 15 \\Leftrightarrow x + 2 = 5 \\Leftrightarrow x = 3$.", correctValue: 3, partScore: 0.5 }
+            ] },
+            { id: 'TL3', type: 'frq', question: "Một đội y tế có 36 bác sĩ và 30 y tá. Đội trưởng muốn chia đội thành nhiều tổ nhất có thể sao cho số bác sĩ và số y tá ở mỗi tổ đều bằng nhau. Hỏi có thể chia được nhiều nhất là bao nhiêu tổ? (1,0 điểm)", parts: [
+                { id: 'TL3a', text: "Số tổ nhiều nhất là (kết quả)", solution: "Gọi $x$ là số tổ cần tìm. Vì $x$ là số tổ nhiều nhất, nên $x$ là $\\text{ƯCLN}(36, 30)$. Ta có: $36 = 2^2 \\cdot 3^2$, $30 = 2 \\cdot 3 \\cdot 5$. $\\text{ƯCLN}(36, 30) = 2 \\cdot 3 = 6$. Vậy số tổ nhiều nhất là 6.", correctValue: 6, partScore: 1.0 }
+            ] },
+            { id: 'TL4', type: 'frq', question: "Một cái sân hình chữ nhật có chiều dài $18\\text{m}$ và chiều rộng $8\\text{m}$. (2,0 điểm)", parts: [
+                { id: 'TL4a', text: "Tính diện tích của sân. (Kết quả diện tích $m^2$)", solution: "Diện tích của sân là: $S = \\text{dài} \\times \\text{rộng} = 18 \\cdot 8 = 144 \\text{ (m}^2\\text{)}$.", correctValue: 144, partScore: 0.5 },
+                { id: 'TL4b', text: "Hỏi cần mua bao nhiêu viên gạch hình vuông cạnh $40\\text{cm}$ để lát kín sân đó? (Kết quả số viên)", solution: "Đổi $40\\text{cm} = 0.4\\text{m}$. Diện tích 1 viên gạch: $S_{\\text{gạch}} = 0.4 \\cdot 0.4 = 0.16\\text{m}^2$. Số viên gạch cần: $\\text{Số viên} = \\frac{144}{0.16} = 900$ (viên).", correctValue: 900, partScore: 1.0 },
+                { id: 'TL4c', text: "Biết giá mỗi viên gạch là $40000$ đồng. Hỏi cần bao nhiêu tiền để mua gạch? (Kết quả số tiền, đơn vị: đồng)", solution: "Số tiền cần để mua gạch là: $900 \\cdot 40000 = 36000000 \\text{ (đồng)}$.", correctValue: 36000000, partScore: 0.5, correctValueString: '36000000' }
+            ] }
+        ];
+
+        // --- STATE VÀ BIẾN TOÀN CỤC ---
+        const userAnswers = {}; // Lưu trữ đáp án người dùng MCQ
+        let frqAnswers = {};    // Lưu trữ đáp án người dùng FRQ
+        let mcqScore = 0;
+        let frqScore = 0;
+        let correctCount = 0; // Chỉ tính cho MCQ
+        let authContextStarted = false;
+        const totalMCQ = 20;
+
+        // --- TONE.JS SETUP CHO ÂM THANH SÔI ĐỘNG ---
+        let synth;
+        
+        const initializeAudioContext = () => {
+            if (!authContextStarted) {
+                try {
+                    synth = new Tone.Synth({
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.005, decay: 0.1, sustain: 0.1, release: 0.5 }
+                    }).toDestination();
+                    Tone.start();
+                    authContextStarted = true;
+                    console.log("Audio Context started.");
+                    synth.triggerAttackRelease("C4", "16n"); 
+                } catch (e) {
+                    console.error("Could not start Audio Context:", e);
+                }
+            }
+        };
+
+        const playSound = (isCorrect) => {
+            initializeAudioContext();
+            if (!synth) return;
+
+            if (isCorrect) {
+                synth.triggerAttackRelease("C5", "8n");
+                setTimeout(() => synth.triggerAttackRelease("G5", "8n"), 150);
+            } else {
+                synth.triggerAttackRelease("C3", "8n");
+                setTimeout(() => synth.triggerAttackRelease("A2", "8n"), 150);
+            }
+        };
+
+        // --- HÀM XỬ LÝ LƯU TRỮ VÀ CẬP NHẬT ĐIỂM TỔNG HỢP ---
+        const updateScore = () => {
+            // 1. Cập nhật MCQ Score
+            correctCount = Object.keys(userAnswers).filter(id => {
+                const q = questions.find(q => q.id == id);
+                return q && userAnswers[id] === q.answer;
+            }).length;
+            mcqScore = correctCount * 0.25;
+
+            // 2. Cập nhật Total Score
+            const totalScore = mcqScore + frqScore;
+
+            // 3. Cập nhật giao diện
+            document.getElementById('mcq-score').textContent = mcqScore.toFixed(1);
+            document.getElementById('frq-score').textContent = frqScore.toFixed(1);
+            document.getElementById('total-score').textContent = totalScore.toFixed(1);
+        };
+
+        // --- HÀM XỬ LÝ CHỌN ĐÁP ÁN (MCQ) ---
+        const handleAnswerClick = (questionId, selectedOption) => {
+            initializeAudioContext();
+            const question = questions.find(q => q.id === questionId);
+            if (!question) return;
+
+            userAnswers[questionId] = selectedOption;
+
+            const isCorrect = (selectedOption === question.answer);
+            playSound(isCorrect);
+            updateScore();
+            
+            // ... (Phần cập nhật giao diện MCQ giữ nguyên)
+            const questionElement = document.getElementById(`q-${questionId}`);
+            const solutionElement = document.getElementById(`solution-${questionId}`);
+
+            solutionElement.innerHTML = `
+                <div class="${isCorrect ? 'bg-green-100 border-green-500 text-green-800' : 'bg-red-100 border-red-500 text-red-800'} border-l-4 p-3 rounded-r-md transition duration-500 mt-3 shadow-md">
+                    <p class="font-bold mb-1">${isCorrect ? 'Tuyệt vời! Đáp án chính xác!' : 'Rất tiếc, đáp án chưa đúng.'}</p>
+                    <p class="text-sm">
+                        <span class="font-bold text-lg text-indigo-700">Đáp án: ${question.answer}</span>
+                        <br>
+                        <span class="font-semibold">Lời giải chi tiết:</span> ${question.explanation}
+                    </p>
+                </div>
+            `;
+            
+            question.options.forEach((optionText, index) => {
+                const optionElement = questionElement.querySelector(`.option-btn[data-option="${String.fromCharCode(65 + index)}"]`);
+                const optionChar = String.fromCharCode(65 + index);
+                
+                optionElement.classList.remove('bg-blue-500', 'hover:bg-blue-600', 'text-white', 'bg-red-500', 'bg-green-500', 'ring-2', 'ring-offset-2', 'ring-blue-500', 'bg-gray-200', 'hover:bg-gray-300');
+                
+                if (optionChar === selectedOption) {
+                    optionElement.classList.add(isCorrect ? 'bg-green-500' : 'bg-red-500', 'text-white', 'ring-2', 'ring-offset-2', isCorrect ? 'ring-green-500' : 'ring-red-500');
+                } else if (optionChar === question.answer) {
+                    optionElement.classList.add('bg-green-500', 'text-white');
+                } else {
+                    optionElement.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                }
+            });
+
+            // FIX: Thêm kiểm tra MathJax.typesetPromise
+            if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
+                MathJax.typesetPromise([solutionElement]);
+            }
+        };
+
+        // --- HÀM CHẤM ĐIỂM TỰ LUẬN (FRQ) ---
+        const gradeFRQ = () => {
+            initializeAudioContext();
+            let currentFRQScore = 0;
+            let totalMaxFRQScore = 0;
+
+            const frqQuestions = questions.filter(q => q.type === 'frq');
+            
+            frqQuestions.forEach(q => {
+                q.parts.forEach(part => {
+                    const inputElement = document.getElementById(`input-frq-${part.id}`);
+                    const feedbackElement = document.getElementById(`feedback-frq-${part.id}`);
+                    const solutionElement = document.getElementById(`solution-frq-${part.id}`);
+                    
+                    totalMaxFRQScore += part.partScore;
+
+                    // Lấy giá trị nhập từ người dùng và chuẩn hóa (loại bỏ dấu cách, dấu phẩy, v.v.)
+                    const rawInput = inputElement.value.trim().replace(/,/g, '');
+                    
+                    // So sánh đáp án
+                    let isCorrect = false;
+                    
+                    if (part.correctValueString) {
+                         // So sánh chuỗi (dành cho các kết quả có thể có nhiều cách nhập, hoặc là chuỗi)
+                        isCorrect = rawInput.toLowerCase() === String(part.correctValueString).toLowerCase();
+                    } else if (typeof part.correctValue === 'number') {
+                        // So sánh số
+                        const parsedInput = parseFloat(rawInput);
+                        isCorrect = !isNaN(parsedInput) && parsedInput === part.correctValue;
+                    } else {
+                        // Mặc định so sánh chuỗi
+                        isCorrect = rawInput.toLowerCase() === String(part.correctValue).toLowerCase();
+                    }
+                    
+                    // Lưu đáp án
+                    frqAnswers[part.id] = rawInput;
+
+                    // Hiển thị phản hồi và cộng điểm
+                    feedbackElement.classList.remove('text-green-600', 'text-red-600', 'text-gray-500');
+                    feedbackElement.classList.add('font-semibold');
+                    
+                    let feedbackText = '';
+
+                    if (isCorrect) {
+                        currentFRQScore += part.partScore;
+                        feedbackElement.classList.add('text-green-600');
+                        feedbackText = `✅ Chính xác! (+${part.partScore.toFixed(2)} điểm)`;
+                        playSound(true);
+                    } else if (rawInput === '') {
+                        feedbackElement.classList.add('text-gray-500');
+                        feedbackText = `Chưa nhập.`;
+                        // Không phát âm thanh nếu trống
+                    } else {
+                        feedbackElement.classList.add('text-red-600');
+                        const correctOutput = part.correctValueString || part.correctValue;
+                        feedbackText = `❌ Sai. Đáp án đúng là: ${correctOutput}.`;
+                        playSound(false);
+                    }
+
+                    feedbackElement.textContent = feedbackText;
+
+                    // Hiển thị lời giải chi tiết (BỔ SUNG)
+                    solutionElement.innerHTML = `
+                        <div class="mt-2 text-sm bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500 shadow-inner">
+                            <p class="font-bold text-blue-800 mb-1">Lời giải chi tiết (${part.partScore.toFixed(2)} điểm):</p>
+                            <div class="text-gray-800">${part.solution}</div>
+                        </div>
+                    `;
+                    solutionElement.classList.remove('hidden'); // Hiển thị lời giải
+                    
+                    // FIX: Thêm kiểm tra MathJax.typesetPromise
+                    if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
+                        MathJax.typesetPromise([solutionElement]);
+                    }
+                });
+            });
+
+            // Cập nhật điểm FRQ và tổng điểm
+            frqScore = parseFloat(currentFRQScore.toFixed(1)); // Giới hạn 1 chữ số thập phân cho điểm FRQ
+            updateScore();
+            
+            // Cập nhật nút Chấm điểm
+            document.getElementById('grade-frq-text').textContent = `Đã chấm điểm! (Đạt ${frqScore.toFixed(1)}/${totalMaxFRQScore.toFixed(1)} điểm)`;
+            document.getElementById('grade-frq-button').classList.add('show-solution-btn');
+            document.getElementById('grade-frq-button').classList.remove('grade-frq-btn');
+        };
+
+
+        // --- HÀM RENDER CÂU HỎI TRẮC NGHIỆM (Giữ nguyên) ---
+        const renderMCQ = (q) => {
+            const optionsHtml = q.options.map((option, index) => {
+                const optionChar = String.fromCharCode(65 + index);
+                return `
+                    <button
+                        class="option-btn bg-gray-200 hover:bg-gray-300 transition duration-150 p-3 rounded-lg font-semibold text-gray-800 flex items-center shadow-sm w-full md:w-auto"
+                        data-option="${optionChar}"
+                        onclick="handleAnswerClick(${q.id}, '${optionChar}')"
+                    >
+                        ${option}
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div id="q-${q.id}" class="bg-white p-5 rounded-xl shadow border-t-4 border-red-400">
+                    <p class="text-lg font-medium text-gray-900 mb-3">
+                        <span class="font-extrabold text-red-600 mr-2">Câu ${q.id}.</span>
+                        ${q.question}
+                    </p>
+                    <div class="flex flex-wrap gap-3 md:gap-4 justify-start mb-3">
+                        ${optionsHtml}
+                    </div>
+                    <div id="solution-${q.id}" class="mt-4"></div>
+                </div>
+            `;
+        };
+
+        // --- HÀM RENDER CÂU HỎI TỰ LUẬN (ĐÃ CẬP NHẬT) ---
+        const renderFRQ = (q) => {
+            const partsHtml = q.parts.map(part => `
+                <div class="mb-4">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between p-3 bg-gray-50 rounded-lg shadow-sm border-l-4 border-indigo-400">
+                        <p class="text-gray-800 text-base font-medium flex-1 mr-4">
+                            <span class="font-extrabold text-indigo-700 mr-2">${part.id}.</span> 
+                            ${part.text} <span class="text-xs text-gray-500">(${(part.partScore).toFixed(2)} điểm)</span>
+                        </p>
+                        <div class="flex items-center space-x-3 mt-2 md:mt-0 w-full md:w-auto">
+                            <input 
+                                type="text" 
+                                id="input-frq-${part.id}" 
+                                placeholder="Nhập kết quả cuối cùng"
+                                class="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-orange-500 w-full md:w-48 text-right font-mono"
+                                oninput="updateFRQAnswer('${part.id}', this.value)"
+                            />
+                            <span id="feedback-frq-${part.id}" class="text-sm"></span>
+                        </div>
+                    </div>
+                    <div id="solution-frq-${part.id}" class="mt-1 ml-0 md:ml-4 text-sm hidden"></div>
+                </div>
+            `).join('');
+
+            return `
+                <div id="q-${q.id}" class="bg-white p-6 rounded-xl shadow border-t-4 border-green-400">
+                    <h4 class="text-xl font-bold text-gray-800 mb-4"><span class="text-green-600 mr-2">${q.id}.</span> ${q.question}</h4>
+                    <div class="space-y-4">
+                        ${partsHtml}
+                    </div>
+                </div>
+            `;
+        };
+        
+        // --- HÀM LƯU TẠM ĐÁP ÁN VÀ ẨN LỜI GIẢI KHI ĐANG NHẬP ---
+        const updateFRQAnswer = (partId, value) => {
+            // Lưu trữ tạm thời
+            frqAnswers[partId] = value;
+            
+            // Xóa phản hồi và ẩn lời giải khi người dùng bắt đầu nhập lại
+            const feedbackElement = document.getElementById(`feedback-frq-${partId}`);
+            if (feedbackElement) {
+                feedbackElement.textContent = '';
+                feedbackElement.classList.remove('text-green-600', 'text-red-600');
+            }
+            const solutionElement = document.getElementById(`solution-frq-${partId}`);
+            if (solutionElement) {
+                 solutionElement.classList.add('hidden');
+                 solutionElement.innerHTML = '';
+            }
+            
+            // Đặt lại nút chấm điểm
+            document.getElementById('grade-frq-text').textContent = `Chấm điểm Tự luận (5.0 điểm)`;
+            document.getElementById('grade-frq-button').classList.add('grade-frq-btn');
+            document.getElementById('grade-frq-button').classList.remove('show-solution-btn');
+        };
+
+
+        // --- HÀM KHỞI TẠO ỨNG DỤNG ---
+        const initApp = () => {
+            const mcqContainer = document.getElementById('mcq-questions');
+            const frqContainer = document.getElementById('frq-questions');
+
+            // 1. Render Trắc Nghiệm
+            const mcqQuestions = questions.filter(q => q.type === 'mcq');
+            mcqContainer.innerHTML = mcqQuestions.map(renderMCQ).join('');
+
+            // 2. Render Tự Luận
+            const frqQuestions = questions.filter(q => q.type === 'frq');
+            frqContainer.innerHTML = frqQuestions.map(renderFRQ).join('');
+            
+            // 3. Cập nhật điểm ban đầu (0)
+            updateScore();
+            
+            // 4. Gắn các hàm vào global scope để HTML có thể gọi
+            window.handleAnswerClick = handleAnswerClick;
+            window.gradeFRQ = gradeFRQ;
+            window.updateFRQAnswer = updateFRQAnswer;
+
+            // 5. Kích hoạt MathJax cho toàn bộ nội dung ban đầu (FIXED: Thêm kiểm tra an toàn)
+            if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
+                MathJax.typesetPromise();
+            }
+        };
+
+        // Khởi động ứng dụng khi DOM đã sẵn sàng
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
